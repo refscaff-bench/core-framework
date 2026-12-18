@@ -1,0 +1,13 @@
+name: refscaff-medusa
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=2.7.15
+  - medusa=1.6
+  - openjdk=11.0.8
+  - mummer=3.23
+  - networkx=2.2
+  - biopython=1.70
+  - numpy=1.12.1
+  - perl=5.32.1

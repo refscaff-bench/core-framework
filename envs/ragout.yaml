@@ -1,0 +1,9 @@
+name: refscaff-ragout
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.8.20
+  - ragout=2.3
+  - sibelia=3.0.7
+  - networkx=2.2

@@ -1,0 +1,3 @@
+sample_id	group	target_fasta	guides_dir	reference_fasta	gsa_fasta	ref_antismash_json	gsa_antismash_json	target_antismash_json	tree_newick
+example_isolate	marine	targets/example_isolate.fasta	guides/example_isolate	references/example_isolate.fasta					
+example_cami2_mag	gut	targets/example_mag_megahit.fasta	guides/example_cami2_mag	references/example_gt.fasta	gsa/example_gsa.fasta	baselines/ref_antismash.json	baselines/gsa_antismash.json	baselines/target_antismash.json	

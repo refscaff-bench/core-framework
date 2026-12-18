@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Micromamba orchestrator environment
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: envs/orchestrator.yaml
+          environment-name: refscaff-orchestrator
+          create-args: conda=26.7.0
+          condarc: |
+            channels:
+              - conda-forge
+              - bioconda
+            channel_priority: strict
+          cache-environment: true
+
+      - name: Check for hardcoded local paths
+        run: |
+          set -euo pipefail
+          hits="$(git ls-files -z -- ':!tools/patches/*' ':!.github/workflows/*' | xargs -0 grep -nIE '/scratch/|/home/|/Users/|~/|\$HOME' -- || true)"
+          if [ -n "$hits" ]; then
+            echo "ERROR: Hardcoded local path detected:"
+            echo "$hits"
+            exit 1
+          fi
+
+      - name: Validate JSON schema, YAML configs, and environment specs
+        run: |
+          python - <<'PY'
+          import glob
+          import json
+          from pathlib import Path
+          import jsonschema
+          import yaml
+
+          schema = json.loads(Path("config/schema.json").read_text(encoding="utf-8"))
+          for path in sorted(glob.glob("config/templates/*.yaml")):
+              data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+              jsonschema.validate(instance=data, schema=schema)
+              print(f"OK schema+yaml: {path}")
+
+          for path in sorted(glob.glob("envs/*.yaml") + glob.glob(".github/workflows/*.yml")):
+              yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+              print(f"OK yaml: {path}")
+          PY
+
+      - name: Lint environment bootstrap Snakefile
+        run: snakemake -s workflow/Snakefile_envs --lint
+
+      - name: Run pytest suite
+        run: pytest tests -v

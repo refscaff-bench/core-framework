@@ -1,0 +1,13 @@
+name: refscaff-gecco
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10.20
+  - hmmer=3.3.2
+  - prodigal=2.6.3
+  - pip
+  - pip:
+      - pyhmmer==0.12.0
+      - pyrodigal==3.7.1
+      - gecco==0.10.3

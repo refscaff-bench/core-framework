@@ -1,0 +1,13 @@
+name: refscaff-quast
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12.13
+  - quast=5.3.0
+  - minimap2=2.31
+  - blast=2.16.0
+  - glimmerhmm=3.0.4
+  - openjdk=25.0.2
+  - matplotlib-base=3.11.0
+  - perl=5.32.1

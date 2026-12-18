@@ -1,0 +1,21 @@
+--- a/multi-csar.php
++++ b/multi-csar.php
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env php
+ <?php
+-$path = "/home/holystu/multi-csar/aux_bin/";
++$path = __DIR__ . "/aux_bin/";
+ if(!file_exists($path."blossom5")) pErr('Please setup Multi-CSAR first!');
+ $opt = getopt("t:r:o:wh", array('nuc', 'pro', 'time', 'CSAR'));
+ $mesg = 'Usage: multi-csar.php [option] -t <target_contigs_file> -r <references_directory> --nuc/--pro';
+--- a/aux_bin/csar_v1.1.php
++++ b/aux_bin/csar_v1.1.php
+@@ -3,7 +3,7 @@
+ /* CSAR v1.1 */
+ ini_set('memory_limit', -1);
+ // check MUMmer
+-system('which nucmer promer delta-filter show-coords &> /dev/null &', $retval);
++system('command -v nucmer >/dev/null 2>&1 && command -v promer >/dev/null 2>&1 && command -v delta-filter >/dev/null 2>&1 && command -v show-coords >/dev/null 2>&1', $retval);
+ if($retval != 0) pErr('MUMmer\'s programs are unreachable in your $PATH');
+  
+ $totalTimeStart = getMicrotime();

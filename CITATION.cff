@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use RefScaff-Bench in your research, please cite this software."
+title: "RefScaff-Bench Core Framework: Reproducible Snakemake Engine for Benchmarking Reference-Guided Genome Scaffolders"
+type: software
+version: "1.0.0"
+date-released: "2026-12-18"
+abstract: >-
+  Reproducible Snakemake 9, Conda, and Docker pipeline for
+  benchmarking reference-guided genome assembly scaffolders (MeDuSa, Multi-CSAR,
+  and Ragout) across bacterial isolates and metagenome-assembled genomes, with
+  decoupled QUAST v5.3.0 evaluation, config-gated antiSMASH v8.0.4 and
+  BGC-QUAST v1.1.0 biosynthetic gene cluster recovery analysis, and 64-hex
+  SHA256 provenance tracking.
+authors:
+  - family-names: Golech
+    given-names: Sina Berk
+    affiliation: "Center for Bioinformatics, Saarland University"
+repository-code: "https://github.com/refscaff-bench/core-framework"
+repository-artifact: "https://github.com/refscaff-bench/core-framework/pkgs/container/core-framework"
+url: "https://refscaff-bench.github.io"
+license: MIT
+keywords:
+  - bioinformatics
+  - genome-assembly
+  - scaffolding
+  - metagenomics
+  - biosynthetic-gene-clusters
+  - benchmarking
+  - snakemake
+  - reproducibility
+  - docker
+  - provenance

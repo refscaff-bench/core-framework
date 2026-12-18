@@ -1,0 +1,8 @@
+name: refscaff-multicsar
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - php=8.5.8
+  - mummer=3.23
+  - perl=5.32.1

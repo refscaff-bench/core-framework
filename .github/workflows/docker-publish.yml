@@ -1,0 +1,128 @@
+name: Docker Build, Smoke Test, and Publish to GHCR
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      include_optional_miners:
+        description: "Include optional GECCO and DeepBGC Conda environments (-full tag)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ghcr.io/refscaff-bench/core-framework
+
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-smoke-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          df -h /
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /usr/local/lib/android \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost \
+            /usr/share/swift \
+            /usr/local/share/powershell \
+            /usr/local/share/chromium \
+            /usr/local/lib/node_modules
+          sudo docker image prune --all --force
+          sudo apt-get clean
+          df -h /
+
+      - name: Determine image variant
+        id: variant
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.include_optional_miners }}" = "true" ]; then
+            echo "include_optional_miners=true" >> "$GITHUB_OUTPUT"
+            echo "suffix=-full" >> "$GITHUB_OUTPUT"
+            echo "scope=full" >> "$GITHUB_OUTPUT"
+            echo "min_envs=9" >> "$GITHUB_OUTPUT"
+          else
+            echo "include_optional_miners=false" >> "$GITHUB_OUTPUT"
+            echo "suffix=" >> "$GITHUB_OUTPUT"
+            echo "scope=core" >> "$GITHUB_OUTPUT"
+            echo "min_envs=7" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract Docker metadata and tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          flavor: |
+            latest=false
+            suffix=${{ steps.variant.outputs.suffix }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,format=short,prefix=sha-
+
+      - name: Build image and load locally for smoke tests
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            INCLUDE_OPTIONAL_MINERS=${{ steps.variant.outputs.include_optional_miners }}
+          cache-from: type=gha,scope=${{ steps.variant.outputs.scope }}
+          cache-to: type=gha,mode=max,scope=${{ steps.variant.outputs.scope }}
+
+      - name: Run container smoke tests
+        env:
+          IMG: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
+          MIN_ENVS: ${{ steps.variant.outputs.min_envs }}
+        run: |
+          set -euo pipefail
+          docker run --rm "$IMG" --help
+          docker run --rm -u 1000:1000 --entrypoint python "$IMG" /opt/refscaff-bench/main.py --help
+          test "$(docker run --rm -u 1000:1000 --entrypoint id "$IMG" -u)" = "1000"
+          docker run --rm -u 4242:4242 "$IMG" --help
+          docker run --rm -u 1000:1000 -w /tmp --entrypoint pytest "$IMG" /opt/refscaff-bench/tests -v -p no:cacheprovider
+          docker run --rm -u 1000:1000 --entrypoint bash "$IMG" -c '
+            test -x /opt/refscaff-bench/tools/Multi-CSAR/multi-csar.php
+            test -x /opt/refscaff-bench/tools/bgc-quast/bgc-quast.py
+            n=$(find /opt/snakemake_conda -mindepth 2 -maxdepth 2 -type d -name conda-meta | wc -l)
+            echo "pre-baked envs: $n"
+            test "$n" -ge "'"$MIN_ENVS"'"
+          '
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push tested image tags to GHCR
+        run: docker push --all-tags "${IMAGE_NAME}"

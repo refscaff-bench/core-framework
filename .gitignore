@@ -1,0 +1,44 @@
+# Raw sequences, alignments, and archives
+data/raw/
+results/raw/
+*.fasta
+*.fa
+*.fna
+*.ffn
+*.faa
+*.fastq
+*.fq
+*.fai
+*.coords
+*.delta
+*.bam
+*.sam
+*.cram
+*.vcf
+*.gbk
+*.embl
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.gz
+*.bz2
+*.xz
+
+# Workflow & environment caches
+.snakemake/
+.snakemake_conda/
+.snakemake_env_flags/
+work/
+.nextflow*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.log
+.DS_Store
+
+# Build-time vendor installations (installed via scripts/install_vendor_tools.sh)
+tools/Multi-CSAR/
+tools/bgc-quast/
+tools/vendor_manifest.json

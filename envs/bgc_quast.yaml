@@ -1,0 +1,13 @@
+name: refscaff-bgc-quast
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12.13
+  - pandas=3.0.5
+  - biopython=1.87
+  - numpy=2.5.1
+  - scipy=1.18.0
+  - matplotlib-base=3.10.5
+  - seaborn=0.13.2
+  - pyyaml=6.0.3

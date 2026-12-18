@@ -1,0 +1,30 @@
+"""Master Snakemake 9 workflow entrypoint for RefScaff-Bench."""
+
+from pathlib import Path
+import sys
+
+_REPO_ROOT = str(Path(workflow.basedir).parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from workflow.dag_helpers import load_workflow_context
+
+CTX = load_workflow_context(config, workflow)
+
+
+wildcard_constraints:
+    condition_id=CTX.all_wildcard_regex(CTX.condition_ids),
+    sample_id=CTX.all_wildcard_regex(CTX.sample_ids),
+
+
+rule all:
+    input:
+        CTX.all_targets(),
+
+
+include: "rules/01_sanitize.smk"
+include: "rules/02_scaffold.smk"
+include: "rules/03_standardize.smk"
+include: "rules/04_mining.smk"
+include: "rules/05_evaluate.smk"
+include: "rules/06_report.smk"

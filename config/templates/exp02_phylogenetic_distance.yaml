@@ -1,0 +1,83 @@
+# RefScaff-Bench Exp 02: Evolutionary Divergence & ANI Calibration
+# Enforces non-self anti-leakage threshold (<= 99.0% ANI) across guide bands.
+
+experiment:
+  id: exp-02
+  title: Evolutionary Divergence and ANI Calibration
+  description: Benchmark scaffolding accuracy across calibrated non-self evolutionary ANI tiers using ANIm and Neighbor-Joining Ragout trees.
+
+paths:
+  samples_tsv: /config/samples.tsv
+  data_root: /data
+  results_dir: /results
+  work_dir: /results/work
+  databases_dir: null
+
+sanitization:
+  allowed_alphabet: ATCGN
+  replace_char: N
+  enforce_unique_headers_for_ragout: true
+
+scaffolders:
+  enabled:
+    - medusa
+    - multicsar
+    - ragout
+
+conditions:
+  - condition_id: ANI_95_97
+    panel_top_k: 10
+    ani_band: [95.0, 97.0]
+    medusa_params:
+      distance_estimation: true
+      weighting_w2: true
+      random_rounds: 5
+    multicsar_params:
+      aligner: nuc
+      weighting: true
+    ragout_params:
+      tree_mode: auto_ani_nj
+      synteny_blocks_schedule:
+        - [5000, 500, 100]
+      refine: false
+      solid_scaffolds: false
+      repeats: false
+      include_unplaced: false
+    standardization:
+      gap_padding_mode: native
+      fixed_gap_bp: 100
+
+  - condition_id: ANI_97_99
+    panel_top_k: 10
+    ani_band: [97.0, 99.0]
+    medusa_params:
+      distance_estimation: true
+      weighting_w2: true
+      random_rounds: 5
+    multicsar_params:
+      aligner: nuc
+      weighting: true
+    ragout_params:
+      tree_mode: auto_ani_nj
+      synteny_blocks_schedule:
+        - [5000, 500, 100]
+      refine: false
+      solid_scaffolds: false
+      repeats: false
+      include_unplaced: false
+    standardization:
+      gap_padding_mode: native
+      fixed_gap_bp: 100
+
+ani:
+  enabled: true
+  method: anim
+  anti_leakage_max_ani: 99.0
+
+mining:
+  enabled: false
+
+execution:
+  threads_per_job: 4
+  scaffolder_timeout_sec: 14400
+  keep_workdirs: false

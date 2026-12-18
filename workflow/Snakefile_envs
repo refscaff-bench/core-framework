@@ -1,0 +1,38 @@
+ENV_GROUPS = {
+    "scaffolders": ["medusa", "multicsar", "ragout"],
+    "ani_and_eval": ["pyani_plus", "quast", "bgc_quast"],
+    "antismash": ["antismash"],
+    "optional_miners": ["gecco", "deepbgc"],
+}
+
+CORE_ENVS = (
+    ENV_GROUPS["scaffolders"]
+    + ENV_GROUPS["ani_and_eval"]
+    + ENV_GROUPS["antismash"]
+)
+ALL_ENVS = CORE_ENVS + ENV_GROUPS["optional_miners"]
+
+group = str(config.get("env_group", "core"))
+include_opt = str(config.get("include_optional_miners", "false")).lower() in (
+    "1",
+    "true",
+    "yes",
+)
+
+if group == "core":
+    selected = list(ALL_ENVS) if include_opt else list(CORE_ENVS)
+elif group == "all":
+    selected = list(ALL_ENVS)
+elif group in ENV_GROUPS:
+    selected = list(ENV_GROUPS[group])
+else:
+    valid = sorted(["core", "all", *ENV_GROUPS.keys()])
+    raise ValueError(f"Unknown env_group '{group}'. Expected one of: {valid}")
+
+
+rule all:
+    input:
+        [f".snakemake_env_flags/{env_name}.done" for env_name in selected],
+
+
+include: "rules/00_env_stubs.smk"
