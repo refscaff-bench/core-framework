@@ -30,10 +30,10 @@ Reproducible Snakemake 9, Conda, and Docker pipeline for benchmarking reference-
 
 The container image sets `ENTRYPOINT ["/usr/bin/tini", "--", "python", "/opt/refscaff-bench/main.py"]` and pre-bakes the orchestrator environment, vendor tools (`Multi-CSAR`, `BGC-QUAST v1.1.0`), and the 7 core Snakemake Conda environments under `/opt/snakemake_conda`.
 
-Pull the versioned image (published from git tag `v1.0.0`; `latest` tracks `main`):
+Pull the versioned image (published from git tag `v1.0.1`; `latest` tracks `main`):
 
 ```sh
-docker pull ghcr.io/refscaff-bench/core-framework:1.0.0
+docker pull ghcr.io/refscaff-bench/core-framework:1.0.1
 ```
 
 Prepare four host directories in your working directory:
@@ -55,7 +55,7 @@ Skip this step when `mining.enabled: false` (Experiments 01-03) or when supplyin
 ```sh
 docker run --rm -u $(id -u):$(id -g) \
   -v "$PWD/databases:/databases" \
-  ghcr.io/refscaff-bench/core-framework:1.0.0 \
+  ghcr.io/refscaff-bench/core-framework:1.0.1 \
   download-dbs --db-dir /databases
 ```
 
@@ -69,7 +69,7 @@ docker run --rm -u $(id -u):$(id -g) \
   -v "$PWD/data:/data:ro" \
   -v "$PWD/results:/results" \
   -v "$PWD/databases:/databases:ro" \
-  ghcr.io/refscaff-bench/core-framework:1.0.0 \
+  ghcr.io/refscaff-bench/core-framework:1.0.1 \
   validate --config /config/config.yaml
 ```
 
@@ -83,7 +83,7 @@ docker run --rm -u $(id -u):$(id -g) \
   -v "$PWD/data:/data:ro" \
   -v "$PWD/results:/results" \
   -v "$PWD/databases:/databases:ro" \
-  ghcr.io/refscaff-bench/core-framework:1.0.0 \
+  ghcr.io/refscaff-bench/core-framework:1.0.1 \
   run --config /config/config.yaml --cores 8
 ```
 
@@ -94,7 +94,7 @@ Summarizes step provenance and `failure_audit.tsv` counts from an existing resul
 ```sh
 docker run --rm -u $(id -u):$(id -g) \
   -v "$PWD/results:/results:ro" \
-  ghcr.io/refscaff-bench/core-framework:1.0.0 \
+  ghcr.io/refscaff-bench/core-framework:1.0.1 \
   status --results /results
 ```
 

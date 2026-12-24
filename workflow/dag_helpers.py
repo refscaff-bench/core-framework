@@ -249,7 +249,7 @@ class WorkflowContext:
             )
         return outs
 
-    def global_quast_entries_quoted(self) -> str:
+    def global_quast_entries_json(self) -> str:
         entries = [
             {
                 "condition_id": cid,
@@ -260,11 +260,14 @@ class WorkflowContext:
             for cid in self.condition_ids
             for sid in self.sample_ids
         ]
-        return shlex.quote(json.dumps(entries))
+        return json.dumps(entries)
 
-    def global_bgc_entries_quoted(self) -> str:
+    def global_quast_entries_quoted(self) -> str:
+        return shlex.quote(self.global_quast_entries_json())
+
+    def global_bgc_entries_json(self) -> str:
         if not self.mining_enabled:
-            return shlex.quote("[]")
+            return "[]"
         entries = [
             {
                 "condition_id": cid,
@@ -275,7 +278,19 @@ class WorkflowContext:
             for cid in self.condition_ids
             for sid in self.sample_ids
         ]
-        return shlex.quote(json.dumps(entries))
+        return json.dumps(entries)
+
+    def global_bgc_entries_quoted(self) -> str:
+        return shlex.quote(self.global_bgc_entries_json())
+
+    def write_global_report_manifests(self, manifest_dir: str | Path) -> tuple[Path, Path]:
+        target_dir = Path(manifest_dir)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        quast_manifest = target_dir / "quast_entries.json"
+        bgc_manifest = target_dir / "bgc_entries.json"
+        quast_manifest.write_text(self.global_quast_entries_json(), encoding="utf-8")
+        bgc_manifest.write_text(self.global_bgc_entries_json(), encoding="utf-8")
+        return quast_manifest, bgc_manifest
 
     def global_status_jsons_args(self) -> str:
         paths = [

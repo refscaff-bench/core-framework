@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use RefScaff-Bench in your research, please cite this software."
 title: "RefScaff-Bench Core Framework: Reproducible Snakemake Engine for Benchmarking Reference-Guided Genome Scaffolders"
 type: software
-version: "1.0.0"
-date-released: "2026-12-18"
+version: "1.0.1"
+date-released: "2026-12-24"
 abstract: >-
   Reproducible Snakemake 9, Conda, and Docker pipeline for
   benchmarking reference-guided genome assembly scaffolders (MeDuSa, Multi-CSAR,

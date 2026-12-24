@@ -254,11 +254,25 @@ def generate_global_outputs(
     return written
 
 
+def _load_json_or_file(raw: str) -> Any:
+    stripped = raw.lstrip()
+    if stripped.startswith(("[", "{")):
+        return json.loads(stripped)
+    try:
+        path = Path(raw)
+        is_file = path.is_file()
+    except (OSError, ValueError):
+        is_file = False
+    if is_file:
+        return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(raw)
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Aggregate RefScaff-Bench tables, provenance, and offline HTML report.")
     p.add_argument("--config", required=True)
-    p.add_argument("--quast-json", required=True, help="JSON list of {condition_id, sample_id, group, path}")
-    p.add_argument("--bgc-json", default="[]", help="JSON list of {condition_id, sample_id, group, path}")
+    p.add_argument("--quast-json", required=True, help="JSON list or path to JSON file of {condition_id, sample_id, group, path}")
+    p.add_argument("--bgc-json", default="[]", help="JSON list or path to JSON file of {condition_id, sample_id, group, path}")
     p.add_argument("--status-jsons", nargs="*", default=[])
     p.add_argument("--step-metadata-jsons", nargs="*", default=[])
     p.add_argument("--plot-manifests", nargs="*", default=[])
@@ -268,8 +282,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
-    quast_entries = json.loads(Path(args.quast_json).read_text(encoding="utf-8")) if Path(args.quast_json).is_file() else json.loads(args.quast_json)
-    bgc_entries = json.loads(Path(args.bgc_json).read_text(encoding="utf-8")) if Path(args.bgc_json).is_file() else json.loads(args.bgc_json)
+    quast_entries = _load_json_or_file(args.quast_json)
+    bgc_entries = _load_json_or_file(args.bgc_json)
     generate_global_outputs(
         config_path=args.config,
         quast_entries=quast_entries,

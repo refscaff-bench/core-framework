@@ -2,7 +2,7 @@ FROM ubuntu:22.04
 
 LABEL org.opencontainers.image.title="RefScaff-Bench Core Framework" \
       org.opencontainers.image.description="Universal Docker + Conda + Snakemake 9 reproducibility engine for reference-guided genome scaffolding and BGC recovery" \
-      org.opencontainers.image.version="1.0.0" \
+      org.opencontainers.image.version="1.0.1" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.source="https://github.com/refscaff-bench/core-framework"
 
